@@ -1,0 +1,14 @@
+{
+  "name": "tideline-feedback-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Halden conversation: an illustrated branching practice conversation for new managers (Tideline Learning Studio)",
+  "scripts": {
+    "start": "node scripts/serve.cjs",
+    "validate": "node scripts/validate-story.cjs",
+    "check": "node scripts/validate-story.cjs && node scripts/check-a11y.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0"
+  }
+}

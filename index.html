@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Halden conversation · Tideline Learning Studio</title>
+<meta name="description" content="Practice a hard feedback conversation with Marcus, a proud senior designer whose client work is slipping.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/room-empty.webp" type="image/webp">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="tl-base">
+<a class="tl-skip" href="#main">Skip to the conversation</a>
+
+<header class="hc-top">
+  <div class="hc-top__inner">
+    <a class="hc-top__brand" href="./" aria-label="The Halden conversation, start page">
+      <img src="assets/logo/tideline-mark.svg" alt="" width="32" height="32">
+      <span class="hc-top__title">The Halden conversation</span>
+    </a>
+
+    <div class="hc-meters" id="meters" hidden>
+      <!-- Filled by app.js from story.json meters -->
+    </div>
+
+    <div class="hc-top__actions">
+      <button type="button" class="tl-btn tl-btn--sm hc-icon-btn" id="sound-toggle" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+          <path class="hc-sound-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>
+          <path class="hc-sound-off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+        <span><span class="hc-sound-label">Room sound </span><span class="hc-state" id="sound-state">off</span></span>
+      </button>
+      <button type="button" class="tl-btn tl-btn--sm tl-btn--text" id="restart" hidden>Start over</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="hc-main" tabindex="-1">
+  <div class="hc-layout" id="layout">
+    <!-- The scene: the empty room underneath, Marcus's expressions crossfading above it -->
+    <div class="hc-stage" id="stage" aria-hidden="true">
+      <img class="hc-stage__room" src="assets/room-empty.webp" alt="" width="1200" height="1600" decoding="async">
+      <img class="hc-stage__layer" id="layer-a" alt="" width="1200" height="1600" decoding="async">
+      <img class="hc-stage__layer" id="layer-b" alt="" width="1200" height="1600" decoding="async">
+    </div>
+
+    <div class="hc-panel" id="panel">
+      <!-- Intro -->
+      <section class="hc-view" id="view-intro" aria-labelledby="intro-title">
+        <p class="tl-overline" id="intro-overline"></p>
+        <h1 class="tl-h1 hc-intro__title" id="intro-title"></h1>
+        <p class="tl-lede" id="intro-lede"></p>
+        <div class="hc-brief">
+          <h2 class="tl-h5 hc-brief__title" id="brief-title"></h2>
+          <ul class="hc-brief__list" id="brief-list"></ul>
+        </div>
+        <div class="hc-brief hc-brief--how">
+          <h2 class="tl-h5 hc-brief__title" id="how-title"></h2>
+          <ul class="hc-brief__list" id="how-list"></ul>
+          <dl class="hc-meter-key" id="meter-key"></dl>
+        </div>
+        <div class="tl-btn-group">
+          <button type="button" class="tl-btn tl-btn--primary hc-btn-lg" id="start"></button>
+        </div>
+        <p class="tl-small hc-hint" id="keyboard-hint"></p>
+        <p class="tl-callout tl-callout--warning hc-load-error" id="load-error" hidden role="alert"></p>
+      </section>
+
+      <!-- Conversation -->
+      <section class="hc-view" id="view-play" aria-labelledby="moment-label" hidden>
+        <p class="tl-overline hc-moment" id="moment-label"></p>
+
+        <div class="tl-card hc-dialogue" id="dialogue">
+          <p class="hc-narration" id="narration" hidden></p>
+          <div class="hc-you" id="you-said" hidden>
+            <p class="hc-you__label">You said</p>
+            <p class="hc-you__text" id="you-text"></p>
+          </div>
+          <p class="hc-speaker">
+            <span class="hc-speaker__name" id="speaker-name"></span>
+            <span class="hc-speaker__role" id="speaker-role"></span>
+          </p>
+          <p class="hc-direction" id="direction"></p>
+          <blockquote class="hc-line" id="line"></blockquote>
+          <ul class="hc-deltas" id="deltas" hidden></ul>
+        </div>
+
+        <div class="hc-respond" id="respond">
+          <h2 class="hc-prompt" id="prompt" tabindex="-1"></h2>
+          <div class="hc-replies" id="replies" role="group" aria-labelledby="prompt"></div>
+          <div class="tl-btn-group">
+            <button type="button" class="tl-btn tl-btn--primary hc-btn-lg" id="continue" hidden>Continue</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Debrief (full width) -->
+  <section class="hc-debrief" id="view-debrief" aria-labelledby="debrief-title" hidden tabindex="-1">
+    <div class="hc-debrief__inner">
+      <p class="tl-overline">Your debrief</p>
+      <h1 class="tl-h1" id="debrief-title"></h1>
+      <p class="tl-lede" id="debrief-summary"></p>
+
+      <div class="hc-results">
+        <div class="hc-results__block">
+          <h2 class="tl-h5">Where you ended up</h2>
+          <dl class="hc-final" id="final-meters"></dl>
+        </div>
+        <div class="hc-results__block">
+          <h2 class="tl-h5">How you spoke</h2>
+          <ul class="hc-mix" id="style-mix"></ul>
+        </div>
+      </div>
+
+      <figure class="tl-chart hc-chart" id="chart"></figure>
+
+      <h2 class="tl-h3 hc-timeline__title">Your path, choice by choice</h2>
+      <ol class="hc-timeline" id="timeline"></ol>
+
+      <div class="tl-btn-group hc-debrief__actions">
+        <button type="button" class="tl-btn tl-btn--primary hc-btn-lg" id="replay">Try the conversation again</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Screen reader announcements: Marcus's line and meter changes -->
+<div class="tl-visually-hidden" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

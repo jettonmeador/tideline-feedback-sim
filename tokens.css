@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Tideline Learning Studio · Design tokens
+   Direction: Calm & Editorial
+   --------------------------------------------------------------------------
+   This file is the single source of truth. Every color, type size, spacing
+   step, radius and shadow used in a Tideline project comes from here.
+   Do not hard-code hex values, pixel sizes or shadows anywhere else.
+
+   Contrast notes (WCAG 2.2 AA: 4.5:1 body text, 3:1 large text & UI):
+   - Gold (#FBBF24) is 1.7:1 on white. NEVER use it for text or icons on light
+     backgrounds. Use it as a surface behind ink text, or as an accent rule.
+   - Teal text is AA on paper, white, sand and teal-tint backgrounds.
+   - Full pairing table lives in the style guide (index.html#color).
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap");
+
+:root {
+  /* ---------- Brand colors ---------------------------------------------- */
+  --tl-teal: #0F766E;          /* Deep Teal: primary actions, links, emphasis */
+  --tl-gold: #FBBF24;          /* Warm Gold: accent rules, highlights, surfaces under ink text */
+
+  /* ---------- Neutrals (warm stone family) ------------------------------ */
+  --tl-paper: #FAF7F2;         /* default page background */
+  --tl-white: #FFFFFF;         /* cards, inputs, raised surfaces */
+  --tl-sand: #F3EEE6;          /* alternate section background, code blocks */
+  --tl-hairline: #E7E5E4;      /* decorative dividers only (not for control borders) */
+  --tl-rule: #78716C;          /* control borders, radio/checkbox outlines (3:1+) */
+  --tl-stone: #57534E;         /* secondary text, captions, metadata */
+  --tl-ink: #1C1917;           /* primary text, headings, dark surfaces */
+
+  /* ---------- Tints (for callouts and states) --------------------------- */
+  --tl-teal-tint: #E6F2F1;     /* note / success callout background */
+  --tl-gold-tint: #FEF6DC;     /* tip / highlight callout background */
+  --tl-error: #B42318;         /* errors and incorrect answers (text, borders, icons) */
+  --tl-error-tint: #FBEAE8;    /* error callout background */
+
+  /* ---------- Semantic color roles -------------------------------------- */
+  --color-bg: var(--tl-paper);
+  --color-bg-alt: var(--tl-sand);
+  --color-surface: var(--tl-white);
+  --color-surface-inverse: var(--tl-ink);
+  --color-text: var(--tl-ink);
+  --color-text-muted: var(--tl-stone);
+  --color-text-inverse: var(--tl-paper);
+  --color-heading: var(--tl-ink);
+  --color-link: var(--tl-teal);
+  --color-link-hover: var(--tl-ink);
+  --color-accent: var(--tl-teal);
+  --color-accent-rule: var(--tl-gold);
+  --color-border: var(--tl-hairline);
+  --color-border-strong: var(--tl-rule);
+  --color-focus: var(--tl-ink);
+  --color-action: var(--tl-teal);
+  --color-action-text: var(--tl-white);
+  --color-action-hover: var(--tl-ink);
+  --color-success: var(--tl-teal);
+  --color-success-bg: var(--tl-teal-tint);
+  --color-highlight-bg: var(--tl-gold-tint);
+  --color-error: var(--tl-error);
+  --color-error-bg: var(--tl-error-tint);
+
+  /* ---------- Typography: families -------------------------------------- */
+  --font-heading: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ---------- Typography: size scale (1.2 ratio, 17px base) ------------- */
+  --text-2xs: 0.75rem;     /* 12px  overlines, labels in caps */
+  --text-xs: 0.8125rem;    /* 13px  fine print, metadata */
+  --text-sm: 0.9375rem;    /* 15px  captions, UI controls */
+  --text-base: 1.0625rem;  /* 17px  body copy */
+  --text-md: 1.1875rem;    /* 19px  lede, large body */
+  --text-lg: 1.375rem;     /* 22px  h5, card titles (small) */
+  --text-xl: 1.625rem;     /* 26px  h4, card titles */
+  --text-2xl: 2rem;        /* 32px  h3 */
+  --text-3xl: 2.5rem;      /* 40px  h2 */
+  --text-4xl: 3.25rem;     /* 52px  h1 */
+  --text-5xl: 4rem;        /* 64px  display */
+
+  /* ---------- Typography: weights, leading, tracking -------------------- */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --leading-tight: 1.05;   /* display headings */
+  --leading-snug: 1.2;     /* headings */
+  --leading-normal: 1.5;   /* UI text */
+  --leading-relaxed: 1.65; /* body copy */
+
+  --tracking-tight: -0.025em;  /* large serif headings */
+  --tracking-snug: -0.01em;    /* small serif headings */
+  --tracking-normal: 0;
+  --tracking-caps: 0.14em;     /* uppercase overlines */
+
+  --measure: 36em;             /* max line length for reading */
+
+  /* ---------- Spacing (4px base) ---------------------------------------- */
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4px  */
+  --space-2: 0.5rem;    /* 8px  */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+
+  /* ---------- Radius ----------------------------------------------------- */
+  --radius-none: 0;
+  --radius-sm: 2px;       /* buttons, inputs, cards (editorial: nearly square) */
+  --radius-md: 4px;       /* callouts, tags */
+  --radius-lg: 8px;       /* large media, images */
+  --radius-pill: 999px;   /* status pills only */
+  --radius-circle: 50%;   /* radios, avatars, logo mark */
+
+  /* ---------- Borders ---------------------------------------------------- */
+  --border-hairline: 1px solid var(--color-border);
+  --border-control: 1.5px solid var(--color-border-strong);
+  --border-accent: 4px solid var(--color-accent-rule);
+  --rule-accent-width: 32px;   /* short gold rule before overlines */
+  --rule-accent-height: 3px;
+
+  /* ---------- Shadows ----------------------------------------------------
+     Editorial direction: surfaces are separated by borders, not shadows.
+     Only overlays that float above the page (menus, dialogs, toasts) may
+     use --shadow-overlay. Cards, buttons and inputs use --shadow-none.   */
+  --shadow-none: none;
+  --shadow-overlay: 0 1px 2px rgb(28 25 23 / 0.06), 0 12px 32px rgb(28 25 23 / 0.10);
+  --shadow-focus: 0 0 0 3px var(--tl-paper), 0 0 0 5px var(--tl-ink);
+
+  /* ---------- Focus ------------------------------------------------------ */
+  --focus-outline: 2px solid var(--color-focus);
+  --focus-offset: 3px;
+
+  /* ---------- Sizing ----------------------------------------------------- */
+  --tap-target: 44px;          /* minimum touch target */
+  --control-height: 48px;      /* buttons and inputs */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --container-narrow: 680px;   /* long-form reading */
+  --container: 1080px;         /* standard page */
+  --container-wide: 1280px;
+
+  /* ---------- Scroll stories --------------------------------------------
+     A sticky illustrated scene with text cards scrolling past it.        */
+  --story-card-width: 30rem;         /* max width of a text card beside the scene */
+  --story-scene-height-phone: 46svh; /* sticky scene height on phones, leaving room for cards below */
+
+  /* ---------- Charts -----------------------------------------------------
+     Roles for line charts and other data graphics. One main series in teal,
+     the one series the story is about in ink with a gold marker, every
+     other series in muted grey. Lines, dots and markers need 3:1 against
+     the background; text labels need 4.5:1. Label lines directly, no legend.
+     First used in "Two centuries of learning to read".                     */
+  --color-chart-primary: var(--tl-teal);        /* the main series, such as a world average */
+  --color-chart-highlight: var(--tl-ink);       /* the one highlighted series */
+  --color-chart-marker: var(--tl-gold);         /* marker on the highlighted series. Always give it an ink outline (gold alone is 1.6:1 on paper) */
+  --color-chart-other: var(--tl-rule);          /* comparison series lines and dots. Not for text */
+  --color-chart-label-other: var(--tl-stone);   /* text labels for comparison series */
+  --color-chart-grid: var(--tl-hairline);       /* gridlines and label leader lines (decorative) */
+  --color-chart-axis: var(--tl-stone);          /* axis text and the baseline */
+  --chart-stroke: 3px;                          /* main and highlighted lines */
+  --chart-stroke-other: 2px;                    /* comparison lines, marker outlines */
+  --chart-stroke-grid: 1px;                     /* gridlines and the baseline */
+
+  /* ---------- Motion ----------------------------------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-chart-draw: 1300ms; /* a chart line drawing itself, start to end. Drops to 0 under reduced motion, so the finished line shows at once */
+  --duration-loop: 3s;         /* one cycle of a gentle looping illustration animation. Only run loops inside prefers-reduced-motion: no-preference */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-chart-draw: 0ms;
+  }
+}
+
+/* ==========================================================================
+   Project additions: The Halden conversation
+   Added here (not in project CSS) per the standing rules. Propose upstream
+   before reusing them in another project.
+   ========================================================================== */
+:root {
+  --duration-scene: 700ms;       /* crossfade between Marcus's expressions. 0 under reduced motion */
+  --duration-meter: 600ms;       /* a meter bar moving to its new value. 0 under reduced motion */
+  --meter-track-height: 0.5rem;  /* height of the Trust and Clarity bars */
+  --meter-width: 9rem;           /* width of a meter in the top bar on desktop */
+  --stage-position: 50% 22%;     /* keeps Marcus's face in frame when the scene is cropped on phones */
+  --reply-min-height: 4rem;      /* the large reply buttons */
+  --header-height: 4.5rem;       /* top bar; the sticky scene sits below it */
+  --stage-height-phone: 38svh;   /* scene height on phones: shorter than the scroll-story scene so the replies stay close */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-scene: 0ms;
+    --duration-meter: 0ms;
+  }
+}
