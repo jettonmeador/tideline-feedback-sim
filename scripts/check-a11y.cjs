@@ -13,6 +13,9 @@
  *   4. Checks that crossfades and meter animations stop under reduced motion.
  *
  * Usage:   npm install && npm run check
+ *   5. Checks the debrief tools: Replay from here and the one-page
+ *      reflection sheet (printed to PDF at Letter and A4).
+ *
  * Needs:   axe-core (devDependency) and Playwright with Chromium.
  * Exit code is 1 if anything fails.
  */
@@ -140,19 +143,27 @@ let axeSource;
     await p.click("#start");
     if (full) await axeCheck(p, "first moment");
     await keyboardChoose(p, "clear");
-    await p.waitForSelector("#continue:not([hidden]), .hc-reply");
+    await p.waitForSelector("#continue:not([hidden])");
     if (full) await axeCheck(p, "Marcus's reaction");
-    // Play through to the ending with clear replies.
-    for (let guard = 0; guard < 30; guard++) {
+    let endingChecked = false;
+    for (let guard = 0; guard < 40; guard++) {
       if (await p.$(".hc-reply")) { await keyboardChoose(p, "clear"); continue; }
       const label = await p.$eval("#continue", (b) => b.textContent);
+      if (!endingChecked && full && (await p.$eval("#moment-label", (l) => l.textContent)) === "The ending") { await axeCheck(p, "ending beat"); endingChecked = true; }
       if (label === "See your debrief") break;
       await p.click("#continue");
     }
-    if (full) await axeCheck(p, "ending");
     await p.click("#continue");
     await p.click("#chart-toggle");
     await axeCheck(p, "debrief (table open)");
+    await ctx.close();
+  }
+  for (const width of [1280, 390, 320]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto(BASE + "facilitator.html", { waitUntil: "networkidle" });
+    await p.evaluate(() => document.fonts.ready);
+    await axeCheck(p, "facilitator.html");
     await ctx.close();
   }
 
@@ -163,35 +174,47 @@ let axeSource;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage();
     await p.goto(BASE, { waitUntil: "networkidle" });
-    // Reach the start button with Tab only.
     for (let i = 0; i < 12; i++) {
       await p.keyboard.press("Tab");
       if (await p.evaluate(() => document.activeElement.id === "start")) break;
     }
     const onStart = await p.evaluate(() => document.activeElement.id === "start");
     await p.keyboard.press("Enter");
-    let moments = 0, announcedLine = false, announcedMeters = false, focusOk = true, meterOk = true;
-    for (let guard = 0; guard < 40; guard++) {
+    let moments = 0, endingBeats = 0;
+    const ok = { line: true, direction: true, meterWords: true, noNumbers: true, valuetext: true, rhythm: true, focus: true, noChips: true, sceneAnnounced: true };
+    for (let guard = 0; guard < 60; guard++) {
       if (await p.$(".hc-reply")) {
+        // The scene's own line and direction were announced on arrival.
+        const sceneSaid = await waitForAnnouncement(p);
+        const sceneLine = await p.$eval("#line", (l) => l.textContent);
+        if (!sceneSaid.includes(sceneLine)) ok.sceneAnnounced = false;
         await p.evaluate(() => { document.getElementById("announcer").textContent = ""; });
-        const before = await p.$eval("#meter-trust", (m) => m.getAttribute("aria-valuenow"));
         await keyboardChoose(p, style);
         moments++;
         const said = await waitForAnnouncement(p);
-        const reaction = await p.$eval("#line", (l) => l.textContent.replace(/[“”]/g, ""));
-        if (said.includes(reaction)) announcedLine = true;
-        if (/(Trust|Clarity) (up|down|no change)/.test(said) && /now \d+/.test(said)) announcedMeters = true;
-        const after = await p.$eval("#meter-trust", (m) => m.getAttribute("aria-valuenow"));
-        const text = await p.$eval("#meter-trust", (m) => m.getAttribute("aria-valuetext"));
-        if (!/^\d+ out of 100$/.test(text)) meterOk = false;
-        if (before === null || after === null) meterOk = false;
-        // Focus must land somewhere useful, never on <body>.
-        const f = await p.evaluate(() => document.activeElement.id || document.activeElement.tagName);
-        if (!["prompt", "continue"].includes(f)) focusOk = false;
+        const view = await p.evaluate(() => ({
+          line: document.getElementById("line").textContent,
+          direction: document.getElementById("direction").hidden ? "" : document.getElementById("direction").textContent,
+          meterText: document.getElementById("meters").textContent,
+          valuetext: [...document.querySelectorAll("#meters [role=meter]")].map((m) => m.getAttribute("aria-valuetext")),
+          continueShown: !document.getElementById("continue").hidden,
+          focused: document.activeElement.id,
+          chips: document.querySelectorAll("#view-play .hc-delta").length,
+        }));
+        if (!said.includes(view.line)) ok.line = false;
+        if (!view.direction || /^Looks /.test(view.direction) || !said.startsWith(view.direction)) ok.direction = false;
+        if (!/(Trust|Clarity) (rose|fell|held steady)/.test(said)) ok.meterWords = false;
+        if (/\d/.test(said.replace(view.line, "")) || /\d/.test(view.meterText)) ok.noNumbers = false;
+        if (!view.valuetext.every((v) => ["very low", "low", "fair", "good", "high"].includes(v))) ok.valuetext = false;
+        if (!view.continueShown) ok.rhythm = false;
+        if (view.focused !== "continue") ok.focus = false;
+        if (view.chips) ok.noChips = false;
+        await p.keyboard.press("Enter"); // Continue
         continue;
       }
+      if ((await p.$eval("#moment-label", (l) => l.textContent)) === "The ending") endingBeats++;
       const label = await p.$eval("#continue", (b) => b.textContent);
-      if (await p.evaluate(() => document.activeElement.id !== "continue")) focusOk = false;
+      if (await p.evaluate(() => document.activeElement.id !== "continue")) ok.focus = false;
       await p.keyboard.press("Enter");
       if (label === "See your debrief") break;
     }
@@ -200,11 +223,67 @@ let axeSource;
     const focusedTitle = await p.evaluate(() => document.activeElement.id === "debrief-title");
     pass(onStart, `${style}: Start reached with Tab`);
     pass(title === story.endings[ending].title, `always ${style} -> "${title}" after ${moments} moments`);
+    pass(endingBeats >= 2, `${style}: the ending plays ${endingBeats} beats before the debrief`);
     pass(steps === moments + 1, `${style}: debrief timeline has ${steps - 1} choices + the ending`);
-    pass(announcedLine, `${style}: Marcus's line is announced`);
-    pass(announcedMeters, `${style}: meter changes are announced`);
-    pass(meterOk, `${style}: meters expose aria-valuenow and "N out of 100"`);
-    pass(focusOk && focusedTitle, `${style}: focus always lands on the prompt, Continue, or the debrief heading`);
+    pass(ok.sceneAnnounced, `${style}: each moment's line is announced when it appears`);
+    pass(ok.line, `${style}: Marcus's reply is announced`);
+    pass(ok.direction, `${style}: a stage direction (never "Looks …") is shown and announced first`);
+    pass(ok.meterWords, `${style}: meter changes are announced in words`);
+    pass(ok.noNumbers && ok.noChips, `${style}: no meter numbers or change chips during play`);
+    pass(ok.valuetext, `${style}: meters expose word bands (low, fair, good…) as aria-valuetext`);
+    pass(ok.rhythm, `${style}: every reply is followed by Continue (one rhythm)`);
+    pass(ok.focus && focusedTitle, `${style}: focus always lands on Continue, the prompt, or the debrief heading`);
+    await ctx.close();
+  }
+
+  // ---- 3a. Replay from here, and the reflection sheet ---------------------------
+  console.log("\nDebrief tools");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto(BASE + "?autostart", { waitUntil: "networkidle" });
+    async function playTo(style) {
+      for (let guard = 0; guard < 60; guard++) {
+        if (await p.$(".hc-reply")) { await keyboardChoose(p, style); await p.click("#continue"); continue; }
+        const label = await p.$eval("#continue", (b) => b.textContent);
+        await p.click("#continue");
+        if (label === "See your debrief") return;
+      }
+    }
+    await p.waitForSelector(".hc-reply");
+    await playTo("clear");
+    const before = await p.$$eval(".hc-step__replay", (b) => b.length);
+    await p.click('[data-replay="2"]');
+    const label = await p.$eval("#moment-label", (l) => l.textContent);
+    const meterShown = await p.$eval("#meters", (m) => !m.hidden);
+    pass(before === 8 && /^Moment 3 of/.test(label) && meterShown, `Replay from here on moment 3 returns to "${label}"`);
+    await playTo("vague");
+    const steps = await p.$$eval(".hc-step", (s) => s.length);
+    const firstStyles = await p.$$eval(".hc-step .hc-step__you-head .hc-style span", (s) => s.slice(0, 3).map((x) => x.textContent));
+    pass(firstStyles[0] === "Clear and caring" && firstStyles[1] === "Clear and caring" && firstStyles[2] === "Vague",
+      `after replaying, the first two choices are kept and the path continues (${steps - 1} choices)`);
+
+    // Longest path for the print test: all clear.
+    await p.click("#replay");
+    await p.waitForSelector(".hc-reply");
+    await playTo("clear");
+    await p.emulateMedia({ media: "print" });
+    const vis = await p.evaluate(() => ({
+      sheet: getComputedStyle(document.getElementById("print-sheet")).display,
+      main: getComputedStyle(document.getElementById("main")).display,
+      rows: document.querySelectorAll("#print-sheet tbody tr").length,
+    }));
+    pass(vis.sheet === "block" && vis.main === "none" && vis.rows === 8, `print shows only the reflection sheet (${vis.rows} moments)`);
+    for (const format of ["Letter", "A4"]) {
+      const pdf = await p.pdf({ format, printBackground: true });
+      const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+      pass(pages === 1, `reflection sheet fits on one ${format} page (${pages} page${pages === 1 ? "" : "s"})`);
+      if (format === "Letter") fs.writeFileSync(path.join(require("os").tmpdir(), "halden-reflection-sheet.pdf"), pdf);
+    }
+    const net = [];
+    p.on("request", (r) => net.push(r.url()));
+    await p.evaluate(() => document.getElementById("print-sheet").innerHTML.length);
+    pass(net.length === 0, "building and printing the sheet sends no network requests");
     await ctx.close();
   }
 

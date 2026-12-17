@@ -5,9 +5,11 @@ for first-time team leads (Tideline Learning Studio). You have to tell Marcus,
 a proud and stretched senior designer, that his client work is slipping.
 
 - 8 decision moments, 3 replies each (vague, blunt, clear and caring), shuffled
-- Trust and Clarity meters that react to every reply
-- 3 endings: a plan you make together, a polite stall, a breakdown
-- A debrief with a meter chart and a coaching note on every choice
+- Trust and Clarity meters that react to every reply (numbers only in the debrief)
+- 3 endings, each with a short closing beat: a plan you make together, a polite stall, a breakdown
+- A debrief with a meter chart, a coaching note on every choice, and Replay from here
+- A printable one-page reflection sheet built from the learner's path (nothing saved or sent)
+- A facilitator guide (`facilitator.html`) with a session plan and discussion questions
 - Keyboard only, screen-reader announcements, reduced motion, phone layouts
 - Optional room sound, off by default
 

@@ -93,7 +93,8 @@ with `tokens.css` and `components.css`.
 
 ## Repository map (this project: The Halden conversation)
 
-- `index.html`: the app shell (intro, conversation, ending, debrief)
+- `index.html`: the app shell (intro, conversation, ending, debrief, print-only reflection sheet)
+- `facilitator.html`: workshop guide with a session plan and discussion questions
 - `story.json`: **the whole script**. Every scene, line, reply, meter change,
   coaching note and ending lives here. Edit it without touching code; see
   `docs/story-format.md`. Run `npm run validate` after every edit.
@@ -106,7 +107,9 @@ with `tokens.css` and `components.css`.
   copied from the brand kit.
 - `scripts/serve.cjs`: local server (`npm start`); the page loads `story.json`
   with `fetch`, so it must be served, not opened as a file.
-- `scripts/validate-story.cjs`: checks the story graph and plays every path.
+- `scripts/validate-story.cjs`: checks the story graph, stage directions against
+  the art, reply-length giveaways, and plays every path to report balance.
 - `scripts/check-a11y.cjs`: token contrast + axe-core on every app state at
-  1280px and 390px, plus keyboard-only playthroughs (`npm run check`).
+  1280px, 390px and 320px (app and facilitator guide), keyboard-only
+  playthroughs, Replay from here, and a one-page print check (`npm run check`).
 - The living style guide is `index.html` in the brand-kit repository.

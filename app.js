@@ -2,13 +2,17 @@
    The Halden conversation · app
    Reads story.json and runs the conversation. All words come from the story
    file; this script only decides how they're shown.
+
+   Rhythm, the same at every moment:
+     Marcus speaks  ->  you pick a reply  ->  Marcus reacts  ->  Continue
+   During play the meters move but show no numbers; exact numbers wait for
+   the debrief.
    ========================================================================== */
 (function () {
   "use strict";
 
   var E = window.HaldenEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var story = null;
   var state = null;
@@ -22,7 +26,8 @@
     vague: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6c2-2 4-2 6 0s4 2 6 0M2 11c2-2 4-2 6 0s4 2 6 0"/></svg>',
     blunt: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h11M9 4l4 4-4 4"/></svg>',
     clear: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2l1.8 1.8 3.4-3.6"/></svg>',
-    note: '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>'
+    note: '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>',
+    replay: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v4h4"/><path d="M3.5 7A5 5 0 1 1 4 11"/></svg>'
   };
 
   /* ---------- Small helpers ---------------------------------------------- */
@@ -39,13 +44,11 @@
     }
     return a;
   }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function meterLabel(k) { return story.meters[k].label; }
-  function exprLabel(key) {
-    var x = story.character.expressions[key];
-    return x ? x.label : key;
-  }
+  function quote(t) { return "“" + t + "”"; }
 
-  /* "Trust up 5" / "Clarity down 10" / "Trust no change" */
+  /* Exact numbers, used only in the debrief: "Trust up 5" */
   function deltaWords(k, d) {
     if (d > 0) return meterLabel(k) + " up " + d;
     if (d < 0) return meterLabel(k) + " down " + Math.abs(d);
@@ -59,6 +62,20 @@
     }).join("");
   }
 
+  /* Words, no numbers, used during play: "Trust fell a little." */
+  function changeWords(k, d) {
+    if (d === 0) return meterLabel(k) + " held steady.";
+    var size = Math.abs(d) >= 15 ? " sharply" : Math.abs(d) <= 5 ? " a little" : "";
+    return meterLabel(k) + (d > 0 ? " rose" : " fell") + size + ".";
+  }
+  function band(v) {
+    if (v < 20) return "very low";
+    if (v < 40) return "low";
+    if (v < 60) return "fair";
+    if (v < 80) return "good";
+    return "high";
+  }
+
   /* ---------- Announcements ---------------------------------------------- */
   var announceTimer = null;
   function announce(text) {
@@ -69,9 +86,21 @@
     // announcement before reading this one.
     announceTimer = setTimeout(function () { el.textContent = text; }, 250);
   }
+  /* "He folds his arms. Marcus says: “…”" */
+  function spoken(direction, line) {
+    var out = [];
+    if (direction) out.push(direction);
+    if (line) out.push(story.character.name + " says: " + quote(line));
+    return out.join(" ");
+  }
 
   /* ---------- Scene (crossfading expressions) ---------------------------- */
   var stage = { current: null, front: null, token: 0 };
+  function sceneDuration() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue("--duration-scene").trim();
+    var ms = parseFloat(v) || 0;
+    return /ms$/.test(v) ? ms : ms * 1000;
+  }
   function setExpression(key) {
     if (!key || key === stage.current) return;
     stage.current = key;
@@ -101,11 +130,6 @@
     };
     if (incoming.decode) incoming.decode().then(show, show); else show();
   }
-  function sceneDuration() {
-    var v = getComputedStyle(document.documentElement).getPropertyValue("--duration-scene").trim();
-    var ms = parseFloat(v) || 0;
-    return /ms$/.test(v) ? ms : ms * 1000;
-  }
   function preloadImages() {
     Object.keys(story.character.expressions).forEach(function (k) {
       var img = new Image();
@@ -113,29 +137,31 @@
     });
   }
 
-  /* ---------- Meters ------------------------------------------------------ */
+  /* ---------- Meters (bars and words during play) ------------------------ */
   function buildMeters() {
-    var html = Object.keys(story.meters).map(function (k) {
+    $("meters").innerHTML = Object.keys(story.meters).map(function (k) {
       var m = story.meters[k];
       return '<div class="hc-meter hc-meter--' + esc(k) + '">' +
         '<div class="hc-meter__head"><span class="hc-meter__label" id="meter-' + esc(k) + '-label">' + esc(m.label) + "</span>" +
-        '<span class="hc-meter__value" id="meter-' + esc(k) + '-value" aria-hidden="true"></span></div>' +
+        '<span class="hc-meter__trend" id="meter-' + esc(k) + '-trend" aria-hidden="true"></span></div>' +
         '<div class="hc-meter__track" role="meter" id="meter-' + esc(k) + '" aria-labelledby="meter-' + esc(k) + '-label" ' +
         'aria-valuemin="' + E.METER_MIN + '" aria-valuemax="' + E.METER_MAX + '" aria-describedby="meter-' + esc(k) + '-desc">' +
         '<div class="hc-meter__fill" id="meter-' + esc(k) + '-fill"></div></div>' +
         '<span class="tl-visually-hidden" id="meter-' + esc(k) + '-desc">' + esc(m.description) + "</span>" +
         "</div>";
     }).join("");
-    $("meters").innerHTML = html;
   }
-  function renderMeters() {
+  function renderMeters(deltas) {
     Object.keys(state.meters).forEach(function (k) {
       var v = state.meters[k];
       var track = $("meter-" + k);
       track.setAttribute("aria-valuenow", v);
-      track.setAttribute("aria-valuetext", v + " out of " + E.METER_MAX);
+      track.setAttribute("aria-valuetext", band(v));
       $("meter-" + k + "-fill").style.width = v + "%";
-      $("meter-" + k + "-value").textContent = v;
+      var d = deltas ? deltas[k] : 0;
+      var trend = $("meter-" + k + "-trend");
+      trend.innerHTML = d > 0 ? ICON.up : d < 0 ? ICON.down : "";
+      trend.className = "hc-meter__trend" + (d > 0 ? " is-up" : d < 0 ? " is-down" : "");
     });
   }
 
@@ -157,32 +183,37 @@
     }).join("");
     $("start").textContent = m.startLabel;
     $("keyboard-hint").textContent = m.keyboardHint;
+    $("facilitator-link").textContent = m.facilitatorLink;
     $("speaker-name").textContent = story.character.name;
     $("speaker-role").textContent = story.character.role;
   }
 
   /* ---------- Conversation ----------------------------------------------- */
-  function startConversation() {
-    state = {
-      meters: E.startMeters(story),
-      history: [{ label: "Start", meters: E.startMeters(story) }],
-      log: [],
-      moment: 0,
-      sceneId: null,
-      lastLine: "",
-      lastExpression: "neutral",
-      phase: "choose"
-    };
+  function showPlayView() {
     $("view-intro").hidden = true;
     $("view-debrief").hidden = true;
     $("layout").hidden = false;
     $("view-play").hidden = false;
     $("meters").hidden = false;
     $("restart").hidden = false;
+  }
+
+  function startConversation() {
+    var start = E.startMeters(story);
+    state = {
+      meters: start,
+      history: [{ label: "Start", meters: clone(start) }],
+      log: [],
+      moment: 0,
+      sceneId: null,
+      lastExpression: "neutral",
+      phase: "choose"
+    };
+    showPlayView();
     buildMeters();
     renderMeters();
     window.scrollTo(0, 0);
-    showScene(story.start);
+    enterScene(story.start);
   }
 
   function setText(id, text) {
@@ -193,47 +224,45 @@
 
   function showLine(text) {
     var line = $("line");
+    line.hidden = !text;
+    if (!text) return;
     line.classList.remove("is-new");
     void line.offsetWidth; // restart the fade
-    line.hidden = false;
-    line.textContent = "“" + text + "”";
+    line.textContent = quote(text);
     line.classList.add("is-new");
   }
 
-  function showScene(id) {
+  function showSpeaker(direction, line) {
+    var present = !!line || !!direction;
+    $("speaker-name").parentNode.hidden = !line;
+    setText("direction", direction);
+    showLine(line);
+    $("narration").classList.toggle("hc-narration--alone", !present);
+    return present;
+  }
+
+  /* Shows a scene (resolving routes first), moves focus, and announces it. */
+  function enterScene(id) {
     var sid = E.resolve(story, id, state.meters);
     var scene = story.scenes[sid];
     state.sceneId = sid;
-    if (scene.type === "ending") return showEnding(scene);
+    if (scene.type === "ending") { state.ending = scene; state.beat = 0; return showBeat(); }
 
     state.moment += 1;
     state.phase = "choose";
     $("moment-label").textContent = "Moment " + state.moment + " of " + MAX_MOMENTS + " · " + scene.beat;
-
-    var spoken = [];
-    if (scene.line) {
-      // A fresh line from Marcus: clear the previous exchange.
-      var expr = scene.expression || state.lastExpression;
-      setExpression(expr);
-      state.lastExpression = expr;
-      setText("narration", scene.narration);
-      $("you-said").hidden = true;
-      $("deltas").hidden = true;
-      $("speaker-name").parentNode.hidden = false;
-      setText("direction", scene.direction || "Looks " + exprLabel(expr) + ".");
-      $("direction").hidden = false;
-      showLine(scene.line);
-      state.lastLine = scene.line;
-      if (scene.narration) spoken.push(scene.narration);
-      spoken.push(story.character.name + ", " + exprLabel(expr) + ": " + scene.line);
-    }
-    // A moment without its own line continues straight from Marcus's last reaction.
-
+    setExpression(scene.expression);
+    state.lastExpression = scene.expression;
+    setText("narration", scene.narration);
+    $("you-said").hidden = true;
+    showSpeaker(scene.direction, scene.line);
     $("prompt").classList.remove("hc-prompt--ending");
     $("prompt").textContent = scene.prompt;
     renderReplies(scene);
     $("continue").hidden = true;
-    return spoken;
+    renderMeters(); // clear the last moment's trend arrows
+    $("prompt").focus();
+    announce([scene.narration, spoken(scene.direction, scene.line)].filter(Boolean).join(" "));
   }
 
   function renderReplies(scene) {
@@ -253,20 +282,27 @@
     if (!choice) return;
     state.phase = "respond";
 
+    // Everything needed to replay this moment later.
+    var snapshot = {
+      meters: clone(state.meters),
+      historyLength: state.history.length,
+      moment: state.moment,
+      sceneId: state.sceneId
+    };
     var res = E.applyEffects(state.meters, choice.effects);
     state.meters = res.meters;
     state.log.push({
-      sceneId: state.sceneId,
+      snapshot: snapshot,
       moment: state.moment,
       beat: scene.beat,
-      marcusLine: scene.line || state.lastLine,
+      marcusLine: scene.line,
       choice: choice,
       alternative: choice.style === "clear" ? null : scene.choices.find(function (c) { return c.style === "clear"; }),
       deltas: res.deltas,
-      meters: Object.assign({}, res.meters)
+      meters: clone(res.meters)
     });
-    state.history.push({ label: String(state.moment), meters: Object.assign({}, res.meters) });
-    renderMeters();
+    state.history.push({ label: String(state.moment), meters: clone(res.meters) });
+    renderMeters(res.deltas);
 
     // Show the exchange: what you said, then how Marcus reacts.
     var r = choice.reaction;
@@ -274,76 +310,88 @@
     setExpression(expr);
     state.lastExpression = expr;
     $("narration").hidden = true;
-    $("you-text").textContent = "“" + choice.text + "”";
+    $("you-text").textContent = quote(choice.text);
     $("you-said").hidden = false;
-    $("speaker-name").parentNode.hidden = false;
-    setText("direction", r.direction || "Looks " + exprLabel(expr) + ".");
-    showLine(r.line);
-    state.lastLine = r.line;
-    $("deltas").innerHTML = deltaChips(res.deltas);
-    $("deltas").hidden = false;
+    showSpeaker(r.direction, r.line);
     $("replies").innerHTML = "";
+    $("prompt").textContent = "";
 
-    var spoken = story.character.name + ", " + exprLabel(expr) + ": " + r.line + " " +
-      Object.keys(res.deltas).map(function (k) {
-        return deltaWords(k, res.deltas[k]) + ", now " + state.meters[k] + ".";
-      }).join(" ");
+    state.pending = E.resolve(story, choice.next, state.meters);
+    var btn = $("continue");
+    btn.textContent = story.scenes[state.pending].type === "ending" ? "See how it ends" : "Continue";
+    btn.hidden = false;
+    btn.focus();
 
-    var nextId = E.resolve(story, choice.next, state.meters);
-    var next = story.scenes[nextId];
-    if (next.type === "moment" && !next.line) {
-      // Marcus's reaction is the setup for the next moment: show its replies now.
-      showScene(nextId);
-      $("prompt").focus();
-    } else {
-      state.pending = nextId;
-      $("prompt").textContent = "";
-      var btn = $("continue");
-      btn.textContent = next.type === "ending" ? "See how it ends" : "Continue";
-      btn.hidden = false;
-      btn.focus();
-    }
-    announce(spoken);
+    announce(spoken(r.direction, r.line) + " " +
+      Object.keys(res.deltas).map(function (k) { return changeWords(k, res.deltas[k]); }).join(" "));
   }
 
   function continueOn() {
-    if (state.phase === "ending") return showDebrief();
-    var spoken = showScene(state.pending);
-    if (state.phase === "ending") return; // showEnding handled focus
-    $("prompt").focus();
-    if (spoken && spoken.length) announce(spoken.join(" "));
+    if (state.phase === "ending") {
+      if (state.beat < state.ending.beats.length - 1) { state.beat += 1; return showBeat(); }
+      return showDebrief();
+    }
+    enterScene(state.pending);
   }
 
-  function showEnding(scene) {
+  /* Endings play as a short series of beats: what happens now, then later. */
+  function showBeat() {
     state.phase = "ending";
-    state.ending = scene;
+    var scene = state.ending;
     var info = story.endings[scene.ending];
+    var b = scene.beats[state.beat];
+    var last = state.beat === scene.beats.length - 1;
     $("moment-label").textContent = "The ending";
-    setExpression(scene.expression);
-    setText("narration", scene.narration);
+    setExpression(b.expression);
+    setText("narration", b.narration);
     $("you-said").hidden = true;
-    $("deltas").hidden = true;
     $("replies").innerHTML = "";
-    var hasLine = !!scene.line;
-    $("speaker-name").parentNode.hidden = !hasLine;
-    $("direction").hidden = true;
-    $("line").hidden = !hasLine;
-    if (hasLine) showLine(scene.line);
-    $("prompt").innerHTML = '<span class="hc-prompt__eyebrow">Ending</span>' + esc(info.title);
-    $("prompt").classList.add("hc-prompt--ending");
+    showSpeaker(b.direction, b.line);
+    var prompt = $("prompt");
+    if (last) {
+      prompt.innerHTML = '<span class="hc-prompt__eyebrow">Ending</span>' + esc(info.title);
+      prompt.classList.add("hc-prompt--ending");
+    } else {
+      prompt.textContent = "";
+      prompt.classList.remove("hc-prompt--ending");
+    }
     var btn = $("continue");
-    btn.textContent = "See your debrief";
+    btn.textContent = last ? "See your debrief" : "Continue";
     btn.hidden = false;
     btn.focus();
-    var spoken = [scene.narration];
-    if (hasLine) spoken.push(story.character.name + ": " + scene.line);
-    spoken.push("Ending: " + info.title + ".");
-    announce(spoken.filter(Boolean).join(" "));
+    var words = [b.narration, spoken(b.direction, b.line)];
+    if (last) words.push("Ending: " + info.title + ".");
+    announce(words.filter(Boolean).join(" "));
+  }
+
+  /* Rewinds to just before a past choice and plays on from there. */
+  function replayFrom(i) {
+    var entry = state.log[i];
+    var snap = entry.snapshot;
+    state.log = state.log.slice(0, i);
+    state.history = state.history.slice(0, snap.historyLength);
+    state.meters = clone(snap.meters);
+    state.moment = snap.moment - 1;
+    state.ending = null;
+    showPlayView();
+    renderMeters();
+    window.scrollTo(0, 0);
+    enterScene(snap.sceneId);
   }
 
   /* ---------- Debrief ----------------------------------------------------- */
   function styleTag(style) {
     return '<span class="hc-style hc-style--' + esc(style) + '">' + ICON[style] + "<span>" + esc(story.styles[style].label) + "</span></span>";
+  }
+  function styleCounts() {
+    var counts = { clear: 0, blunt: 0, vague: 0 };
+    state.log.forEach(function (e) { counts[e.choice.style] += 1; });
+    return counts;
+  }
+  function endingStory() {
+    return state.ending.beats.map(function (b) {
+      return (b.narration ? b.narration + " " : "") + (b.line ? story.character.name + ": " + quote(b.line) : "");
+    }).join(" ").trim();
   }
 
   function showDebrief() {
@@ -351,12 +399,10 @@
     $("layout").hidden = true;
     $("meters").hidden = true;
     $("view-debrief").hidden = false;
-    $("line").hidden = false;
 
     $("debrief-title").textContent = info.title;
     $("debrief-summary").textContent = info.summary;
 
-    // Final meters
     $("final-meters").innerHTML = Object.keys(state.meters).map(function (k) {
       var v = state.meters[k];
       return '<div class="hc-final__row hc-meter--' + esc(k) + '"><dt>' + esc(meterLabel(k)) +
@@ -365,9 +411,7 @@
         '<span class="tl-small">' + esc(story.meters[k].description) + "</span></dd></div>";
     }).join("");
 
-    // Style mix
-    var counts = { clear: 0, blunt: 0, vague: 0 };
-    state.log.forEach(function (e) { counts[e.choice.style] += 1; });
+    var counts = styleCounts();
     $("style-mix").innerHTML = ["clear", "blunt", "vague"].map(function (s) {
       var n = counts[s];
       return "<li>" + styleTag(s) + '<span class="hc-mix__count">' + n + (n === 1 ? " reply" : " replies") + "</span>" +
@@ -376,31 +420,33 @@
 
     renderChart();
 
-    // Timeline
-    var items = state.log.map(function (e) {
+    var items = state.log.map(function (e, i) {
       var c = e.choice;
       var isClear = c.style === "clear";
       var html = '<li class="hc-step hc-step--' + esc(c.style) + '">' +
         '<p class="hc-step__meta">Moment ' + e.moment + "</p>" +
         '<h3 class="hc-step__title">' + esc(e.beat) + "</h3>" +
-        '<p class="hc-step__marcus"><strong>' + esc(story.character.name) + " said:</strong> “" + esc(e.marcusLine) + "”</p>" +
+        '<p class="hc-step__marcus"><strong>' + esc(story.character.name) + " said:</strong> " + esc(quote(e.marcusLine)) + "</p>" +
         '<div class="hc-step__you"><p class="hc-step__you-head">You chose ' + styleTag(c.style) + "</p>" +
-        '<p class="hc-step__you-text">“' + esc(c.text) + "”</p></div>" +
-        '<p class="hc-step__reaction">' + esc(story.character.name) + " replied: “" + esc(c.reaction.line) + "”</p>" +
+        '<p class="hc-step__you-text">' + esc(quote(c.text)) + "</p></div>" +
+        '<p class="hc-step__reaction">' + esc(story.character.name) + " replied: " + esc(quote(c.reaction.line)) + "</p>" +
         '<ul class="hc-deltas">' + deltaChips(e.deltas) + "</ul>" +
         '<div class="tl-callout ' + (isClear ? "tl-callout--note" : "tl-callout--tip") + '">' + ICON.note +
         '<p class="tl-callout__title">' + (isClear ? "Why it worked" : "Coaching") + "</p>" +
         '<p class="tl-callout__body">' + esc(c.coaching) + "</p></div>";
       if (e.alternative) {
-        html += '<p class="hc-step__alt"><strong>A clear and caring reply here:</strong> “' + esc(e.alternative.text) + "”</p>";
+        html += '<p class="hc-step__alt"><strong>A clear and caring reply here:</strong> ' + esc(quote(e.alternative.text)) + "</p>";
       }
+      html += '<button type="button" class="tl-btn tl-btn--sm tl-btn--secondary hc-step__replay" data-replay="' + i + '" ' +
+        'aria-label="Replay from here: moment ' + e.moment + ", " + esc(e.beat) + '">' + ICON.replay + "Replay from here</button>";
       return html + "</li>";
     });
     items.push('<li class="hc-step hc-step--end"><p class="hc-step__meta">The ending</p>' +
       '<h3 class="hc-step__title">' + esc(info.title) + "</h3>" +
-      '<p class="hc-step__marcus">' + esc(state.ending.narration || "") +
-      (state.ending.line ? " <strong>" + esc(story.character.name) + ":</strong> “" + esc(state.ending.line) + "”" : "") + "</p></li>");
+      '<p class="hc-step__marcus">' + esc(endingStory()) + "</p></li>");
     $("timeline").innerHTML = items.join("");
+
+    buildPrintSheet(info, counts);
 
     window.scrollTo(0, 0);
     var h = $("debrief-title");
@@ -445,11 +491,11 @@
         '<text class="tl-chart__label tl-chart__label--' + role + '" x="' + (x(last) + 12) + '" y="' + (ends[ki] + 5) + '">' + esc(meterLabel(k)) + " " + pts[last].meters[k] + "</text>";
     }).join("");
 
-    var first = pts[0].meters, last = pts[pts.length - 1].meters;
+    var first = pts[0].meters, lastM = pts[pts.length - 1].meters;
     var steps = pts.length - 1;
     var summary = keys.map(function (k, i) {
       var name = i === 0 ? meterLabel(k) : meterLabel(k).toLowerCase();
-      return name + (i === 0 ? " went" : "") + " from " + first[k] + " to " + last[k];
+      return name + (i === 0 ? " went" : "") + " from " + first[k] + " to " + lastM[k];
     }).join(" and ") + " across " + steps + (steps === 1 ? " moment." : " moments.");
 
     var table = '<table class="tl-chart__table" id="chart-table" hidden><caption class="tl-visually-hidden">Meters after each moment</caption><thead><tr><th scope="col">Moment</th>' +
@@ -469,6 +515,41 @@
       this.setAttribute("aria-expanded", String(!t.hidden));
       this.textContent = t.hidden ? "Show table" : "Hide table";
     });
+  }
+
+  /* ---------- Reflection sheet (print only; nothing saved or sent) ------- */
+  function firstSentence(t) {
+    var m = String(t).match(/^.*?[.!?](\s|$)/);
+    return m ? m[0].trim() : t;
+  }
+  function buildPrintSheet(info, counts) {
+    var date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    var rows = state.log.map(function (e) {
+      return "<tr><td>" + e.moment + "</td><td>" + esc(e.beat) + "</td><td>" + esc(story.styles[e.choice.style].label) + "</td>" +
+        "<td>" + esc(firstSentence(e.choice.coaching)) + "</td></tr>";
+    }).join("");
+    var meters = Object.keys(state.meters).map(function (k) {
+      return "<li><strong>" + esc(meterLabel(k)) + ":</strong> " + state.meters[k] + " out of " + E.METER_MAX + "</li>";
+    }).join("");
+    var mix = ["clear", "blunt", "vague"].map(function (s) {
+      return "<li><strong>" + esc(story.styles[s].label) + ":</strong> " + counts[s] + "</li>";
+    }).join("");
+    var lines = '<span class="hc-print__line"></span><span class="hc-print__line"></span>';
+    $("print-sheet").innerHTML =
+      '<header class="hc-print__head"><img src="assets/logo/tideline-mark.svg" alt="" width="28" height="28">' +
+      "<div><p class=\"hc-print__kicker\">Reflection sheet · " + esc(date) + "</p>" +
+      "<h1 class=\"hc-print__title\">" + esc(story.meta.title) + "</h1></div></header>" +
+      '<section class="hc-print__result"><div><p class="hc-print__label">How it ended</p><p class="hc-print__ending">' + esc(info.title) + "</p>" +
+      "<p>" + esc(info.summary) + "</p></div>" +
+      '<div><p class="hc-print__label">Where you ended up</p><ul>' + meters + '</ul><p class="hc-print__label">How you spoke</p><ul>' + mix + "</ul></div></section>" +
+      '<table class="hc-print__table"><caption>Your path</caption><thead><tr><th scope="col">#</th><th scope="col">Moment</th><th scope="col">Your reply</th><th scope="col">Takeaway</th></tr></thead>' +
+      "<tbody>" + rows + "</tbody></table>" +
+      '<section class="hc-print__reflect"><h2>Reflect</h2>' +
+      "<p>1. Which moment felt hardest, and what made it hard?</p>" + lines +
+      "<p>2. Which reply style do you reach for under pressure? When does it help, and when does it cost you?</p>" + lines +
+      "<p>3. Think of a real conversation you need to have. What's your clear and caring first sentence?</p>" + lines +
+      "</section>" +
+      '<p class="hc-print__foot">Made from your own path in The Halden conversation, Tideline Learning Studio. Nothing was saved or sent.</p>';
   }
 
   /* ---------- Room sound (generated, off by default) --------------------- */
@@ -537,9 +618,14 @@
     $("replay").addEventListener("click", startConversation);
     $("continue").addEventListener("click", continueOn);
     $("sound-toggle").addEventListener("click", toggleSound);
+    $("print").addEventListener("click", function () { window.print(); });
     $("replies").addEventListener("click", function (ev) {
       var b = ev.target.closest(".hc-reply");
       if (b) choose(Number(b.getAttribute("data-index")));
+    });
+    $("timeline").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-replay]");
+      if (b) replayFrom(Number(b.getAttribute("data-replay")));
     });
     document.addEventListener("keydown", function (ev) {
       if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.repeat) return;
