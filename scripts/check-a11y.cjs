@@ -239,6 +239,16 @@ let axeSource;
       reply: getComputedStyle(document.querySelector(".hc-reply")).animationDuration,
     }));
     const still = [d.fade, d.meter, d.reply].every((v) => v === "0s");
+    if (mode === "no-preference") {
+      // Mid-crossfade, the outgoing face must stay opaque so the empty room never shows through.
+      const texts = await replyStyles(p);
+      await p.click(`.hc-reply[data-index="${texts.findIndex((t) => textToStyle[t] === "blunt")}"]`);
+      await p.waitForTimeout(120);
+      const layers = await p.evaluate(() => [...document.querySelectorAll(".hc-stage__layer")]
+        .map((l) => ({ front: l.classList.contains("is-front"), op: Number(getComputedStyle(l).opacity) })));
+      const back = layers.find((l) => !l.front), front = layers.find((l) => l.front);
+      pass(front.op < 1 && back.op === 1, `crossfade: new face fading in (${front.op.toFixed(2)}) over an opaque old one (${back.op})`);
+    }
     if (mode === "reduce") pass(still, `crossfade ${d.fade}, meter ${d.meter}, replies ${d.reply} with reduced motion`);
     else pass(!still, `crossfade ${d.fade}, meter ${d.meter}, replies ${d.reply} without it`);
     await ctx.close();

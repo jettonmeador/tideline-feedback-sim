@@ -78,7 +78,7 @@
     var a = $("layer-a"), b = $("layer-b");
     var token = ++stage.token;
     if (key === "room") {
-      a.classList.remove("is-active"); b.classList.remove("is-active");
+      a.classList.remove("is-active", "is-front"); b.classList.remove("is-active", "is-front");
       stage.front = null;
       return;
     }
@@ -88,11 +88,23 @@
     incoming.src = src;
     var show = function () {
       if (token !== stage.token) return;
-      incoming.classList.add("is-active");
-      if (outgoing) outgoing.classList.remove("is-active");
+      // Fade the new face in on top while the old one stays fully opaque
+      // underneath, so the empty room never shows through mid-fade.
+      if (outgoing) outgoing.classList.remove("is-front");
+      incoming.classList.add("is-front", "is-active");
       stage.front = incoming;
+      if (outgoing) {
+        setTimeout(function () {
+          if (stage.front !== outgoing) outgoing.classList.remove("is-active");
+        }, sceneDuration());
+      }
     };
     if (incoming.decode) incoming.decode().then(show, show); else show();
+  }
+  function sceneDuration() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue("--duration-scene").trim();
+    var ms = parseFloat(v) || 0;
+    return /ms$/.test(v) ? ms : ms * 1000;
   }
   function preloadImages() {
     Object.keys(story.character.expressions).forEach(function (k) {

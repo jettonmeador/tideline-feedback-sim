@@ -72,7 +72,7 @@
       "type": "moment",
       "beat": "Opening",
       "expression": "neutral",
-      "narration": "Thursday, 4:40 p.m. Marcus drops into the chair across from you, laptop under his arm.",
+      "narration": "Thursday, 4:40 p.m. Marcus drops into the chair across from you with his coffee and a notebook.",
       "line": "Hey. Your invite just said “quick chat.” In my experience, that's never a quick chat.",
       "prompt": "How do you open?",
       "choices": [
@@ -82,7 +82,7 @@
           "effects": { "trust": 5, "clarity": -5 },
           "reaction": {
             "expression": "relieved",
-            "direction": "His shoulders drop. He opens the laptop.",
+            "direction": "His shoulders drop. He reaches for his coffee.",
             "line": "Oh, good. Honestly? It's a lot right now, but Halden's in good shape. We're fine."
           },
           "next": "s2-fine",
@@ -106,7 +106,7 @@
           "effects": { "trust": 5, "clarity": 10 },
           "reaction": {
             "expression": "thoughtful",
-            "direction": "He sets the laptop down and closes it.",
+            "direction": "He sets his coffee down and looks at you properly.",
             "line": "Right. I had a feeling. Okay, what's going on?"
           },
           "next": "s2-what",
@@ -137,7 +137,7 @@
           "effects": { "trust": -10, "clarity": 15 },
           "reaction": {
             "expression": "surprised",
-            "direction": "He sits up. The laptop stays open, forgotten.",
+            "direction": "He sits up. The coffee is forgotten.",
             "line": "She emailed you? Not me?"
           },
           "next": "r2",
@@ -404,7 +404,7 @@
       "type": "moment",
       "beat": "The real reason",
       "expression": "neutral",
-      "narration": "Marcus has his laptop half closed. He's being polite, and careful.",
+      "narration": "Marcus has already closed his notebook. He's being polite, and careful.",
       "line": "Look, I'll tighten up the comps and double-check the decks. It's handled. Was there anything else?",
       "prompt": "He's trying to wrap this up.",
       "choices": [
@@ -643,7 +643,7 @@
       "type": "moment",
       "beat": "Making a plan",
       "expression": "neutral",
-      "direction": "He looks at the notebook, not at you.",
+      "direction": "He looks at the window, not at you.",
       "line": "Fine. Just tell me what you want me to do.",
       "prompt": "He's gone quiet and formal.",
       "choices": [
@@ -740,7 +740,7 @@
       "type": "ending",
       "ending": "plan",
       "expression": "relieved",
-      "narration": "Marcus gathers his laptop, then pauses at the door.",
+      "narration": "Marcus picks up his notebook, then pauses at the door.",
       "line": "Hey. I should've come to you back in July. I'll grab Lena first thing tomorrow."
     },
 

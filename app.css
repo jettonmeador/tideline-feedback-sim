@@ -83,6 +83,7 @@
 }
 .hc-stage__layer { opacity: 0; transition: opacity var(--duration-scene) var(--ease-standard); }
 .hc-stage__layer.is-active { opacity: 1; }
+.hc-stage__layer.is-front { z-index: 1; }
 
 .hc-panel { min-width: 0; padding-top: var(--space-4); }
 .hc-view { animation: hc-fade-in var(--duration-base) var(--ease-standard) both; }

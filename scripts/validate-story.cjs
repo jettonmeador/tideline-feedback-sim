@@ -32,6 +32,18 @@ if (!scenes[story.start]) err(`start points at "${story.start}", which isn't a s
 for (const [k, x] of Object.entries(exprs)) {
   if (!fs.existsSync(path.join(ROOT, x.image))) err(`expression "${k}": image ${x.image} is missing`);
 }
+// Two expressions sharing one picture means a file was pasted twice.
+{
+  const crypto = require("crypto");
+  const seen = {};
+  for (const [k, x] of Object.entries(exprs)) {
+    const f = path.join(ROOT, x.image);
+    if (!fs.existsSync(f)) continue;
+    const h = crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex");
+    if (seen[h]) err(`expressions "${seen[h]}" and "${k}" use identical images (${x.image}); one of them is probably the wrong file`);
+    else seen[h] = k;
+  }
+}
 const linkOk = (from, to) => { if (!scenes[to]) err(`${from} links to "${to}", which isn't a scene`); };
 const exprOk = (where, e) => { if (e && !exprs[e]) err(`${where} uses expression "${e}", which isn't in character.expressions`); };
 
@@ -75,10 +87,10 @@ for (const [id, s] of Object.entries(scenes)) {
 if (errors.length) { report(); }
 
 // ---- Play every path --------------------------------------------------------
-const endingCount = {};
+var endingCount = {};
 const reached = new Set();
-let paths = 0;
-let longest = 0;
+var paths = 0;
+var longest = 0;
 function walk(id, meters, depth, trail) {
   let sid;
   try { sid = E.resolve(story, id, meters); } catch (e) { err(e.message); return; }
