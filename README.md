@@ -1,31 +1,36 @@
-# tideline-feedback-sim
+# The Halden conversation
 
-**The Halden conversation**: an illustrated branching practice conversation
-for first-time team leads (Tideline Learning Studio). You have to tell Marcus,
-a proud and stretched senior designer, that his client work is slipping.
+An illustrated practice conversation for first-time team leads, from Tideline
+Learning Studio. You have to tell Marcus, a proud and stretched senior
+designer, that his client work is slipping. Pick a reply at each of eight
+moments, watch how he takes it, and see a debrief of every choice at the end.
 
-- 8 decision moments, 3 replies each (vague, blunt, clear and caring), shuffled
-- Trust and Clarity meters that react to every reply (numbers only in the debrief)
-- 3 endings, each with a short closing beat: a plan you make together, a polite stall, a breakdown
-- A debrief with a meter chart, a coaching note on every choice, and Replay from here
-- A printable one-page reflection sheet built from the learner's path (nothing saved or sent)
-- A facilitator guide (`facilitator.html`) with a session plan and discussion questions
-- Keyboard only, screen-reader announcements, reduced motion, phone layouts
-- Optional room sound, off by default
+- **Play it:** https://jettonmeador.github.io/tideline-feedback-sim/
+- **Facilitator guide:** https://jettonmeador.github.io/tideline-feedback-sim/facilitator.html
 
-## Run it
+![Marcus reacts to the learner's reply in the Halden conversation](docs/screenshot.png)
+
+About 12 minutes. Three endings, a debrief with Replay from here, and a
+printable one-page reflection sheet. Works with a keyboard and screen reader,
+and on phones. Nothing is saved or sent. This is a sample, so search engines
+are asked not to index it.
+
+## Run it locally
 
 ```bash
 npm start
 ```
 
 Then open http://localhost:8080. The page loads `story.json`, so it needs a
-server (any static host, such as GitHub Pages, works too).
+server; any static host works.
 
-## Edit the script
+## Change it
 
-All dialogue lives in `story.json`. See [docs/story-format.md](docs/story-format.md),
-then run `npm run validate`.
+- **Script:** every line, reply, meter change, and ending is in `story.json`.
+  Read [docs/story-format.md](docs/story-format.md), then run `npm run validate`.
+- **Look:** brand rules are in [CLAUDE.md](CLAUDE.md); design values come only
+  from `tokens.css`.
+- **Share image:** `node scripts/make-share-image.cjs` redraws `assets/share.png`.
 
 ## Check it
 
@@ -34,8 +39,4 @@ npm install
 npm run check
 ```
 
-Validates the story, checks token contrast, runs axe-core on every state at
-1280px, 390px and 320px, and plays all three endings with the keyboard only.
-Needs Playwright with Chromium.
-
-Brand rules: see `CLAUDE.md` (copied from the Tideline brand kit).
+What that covers, and what still needs a person: [TEST-PLAN.md](TEST-PLAN.md).

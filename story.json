@@ -9,8 +9,9 @@
       "You were promoted to team lead in September. Until then, Marcus was your peer. He has nine years here and is very good at his job.",
       "Halden, an outdoor gear company, is redesigning its website with your team. Marcus leads the design.",
       "The homepage comps reached Halden three days after the date you promised.",
-      "Thursday's review deck used last year's brand colors. Priya, Halden's marketing lead, caught it.",
-      "Yesterday Priya emailed you, not Marcus: “Is the team stretched?” Contract renewal talks start in January."
+      "Tuesday's review deck used last year's brand colors. Priya, Halden's marketing lead, caught it.",
+      "Yesterday Priya emailed you, not Marcus: “Is the team stretched?” Contract renewal talks start in January.",
+      "Dana runs the studio and is your manager. Lena is a junior designer on your team."
     ],
     "howTitle": "How it works",
     "how": [
@@ -22,7 +23,6 @@
     "keyboardHint": "You can use a keyboard only. Press 1, 2 or 3 to pick a reply.",
     "facilitatorLink": "Running a workshop? Read the facilitator guide"
   },
-
   "meters": {
     "trust": {
       "label": "Trust",
@@ -35,7 +35,6 @@
       "description": "How well Marcus understands the problem and what happens next."
     }
   },
-
   "styles": {
     "vague": {
       "label": "Vague",
@@ -50,7 +49,6 @@
       "summary": "Specific about the problem and on his side while you say it."
     }
   },
-
   "character": {
     "name": "Marcus",
     "role": "Senior designer",
@@ -64,11 +62,8 @@
       "defensive": { "image": "assets/marcus-defensive.webp", "label": "defensive", "pose": "Arms crossed, looking slightly away.", "cues": ["arms", "folds"] }
     }
   },
-
   "start": "s1-open",
-
   "scenes": {
-
     "s1-open": {
       "type": "moment",
       "beat": "Opening",
@@ -80,7 +75,7 @@
       "choices": [
         {
           "style": "vague",
-          "text": "Ha, no, nothing dramatic. I just realized we haven't really talked since the reorg, and I wanted to hear how you're doing.",
+          "text": "Ha, no, nothing dramatic. I just realized we haven't really talked since I took over the team, and I wanted to hear how you're doing.",
           "effects": { "trust": 5, "clarity": -5 },
           "reaction": {
             "expression": "relieved",
@@ -92,7 +87,7 @@
         },
         {
           "style": "blunt",
-          "text": "I'll be straight with you, because I know you'd rather that. Halden is slipping, and the client has started to notice.",
+          "text": "I'll be straight with you, because I know you'd rather that. Your work on Halden has slipped, and the client has noticed.",
           "effects": { "trust": -10, "clarity": 10 },
           "reaction": {
             "expression": "surprised",
@@ -116,7 +111,6 @@
         }
       ]
     },
-
     "s2-fine": {
       "type": "moment",
       "beat": "Naming the problem",
@@ -127,7 +121,7 @@
       "choices": [
         {
           "style": "vague",
-          "text": "Mostly just that. You've been heads-down for weeks, and I want to be sure the Halden timeline still feels doable to you.",
+          "text": "Mostly just that. You've been heads-down for weeks. Does the Halden timeline still feel doable to you?",
           "effects": { "trust": 0, "clarity": -5 },
           "reaction": {
             "expression": "relieved",
@@ -151,7 +145,7 @@
         },
         {
           "style": "clear",
-          "text": "Glad to hear it. I should have said this first, though: Halden looks shakier from where I sit. Can I show you why?",
+          "text": "Glad to hear it. I should have said this first: Halden looks shaky from where I sit. Can I show you why?",
           "effects": { "trust": 5, "clarity": 10 },
           "reaction": {
             "expression": "thoughtful",
@@ -163,7 +157,6 @@
         }
       ]
     },
-
     "s2-what": {
       "type": "moment",
       "beat": "Naming the problem",
@@ -198,7 +191,7 @@
         },
         {
           "style": "clear",
-          "text": "Two things: the comps were three days late, and Priya caught last year's colors in Thursday's deck. She asked if we're stretched.",
+          "text": "Two things: the comps were three days late, and Priya caught last year's colors in Tuesday's deck. She asked if we're stretched.",
           "effects": { "trust": -5, "clarity": 15 },
           "reaction": {
             "expression": "frustrated",
@@ -206,11 +199,10 @@
             "line": "The colors. Yeah. I saw that about an hour after it went out."
           },
           "next": "r2",
-          "coaching": "Specific, recent, and tied to the client. Trust dipped a little, and that's normal: fair facts still sting in the moment. Because you shared Priya's question, the facts point to a cause, not a flaw in him, and that's what lets trust recover."
+          "coaching": "Specific, recent, and tied to the client. Trust dipped a little, and that's normal: fair facts still sting in the moment. Sharing Priya's question points to a cause, too much work, not a flaw in him. That's what lets trust recover."
         }
       ]
     },
-
     "r2": {
       "type": "route",
       "rules": [
@@ -219,18 +211,17 @@
       ],
       "else": "s3-listen"
     },
-
     "s3-fog": {
       "type": "moment",
       "beat": "Getting to the point",
       "expression": "neutral",
       "direction": "He waits, hands still on the table.",
-      "line": "Sorry, I think I'm missing something. Is there an actual problem with Halden, or is this more of a general check-in?",
-      "prompt": "He still doesn't know why he's here.",
+      "line": "Okay, so what's actually going on? I honestly can't tell if there's a real problem or if this is a check-in.",
+      "prompt": "He still doesn't know what the problem is.",
       "choices": [
         {
           "style": "vague",
-          "text": "No, nothing specific. Keep doing what you're doing, and come find me if anything ever starts to feel off.",
+          "text": "Nothing specific, honestly. Keep doing what you're doing, and come find me if anything ever starts to feel off.",
           "effects": { "trust": 5, "clarity": -10 },
           "reaction": {
             "expression": "relieved",
@@ -254,19 +245,18 @@
         },
         {
           "style": "clear",
-          "text": "Yes, and I've been circling it. The homepage comps were three days late, and Priya caught old colors in Thursday's deck.",
+          "text": "Yes, and I've been circling it. The homepage comps were three days late, and Priya caught old colors in Tuesday's deck.",
           "effects": { "trust": -5, "clarity": 20 },
           "reaction": {
             "expression": "surprised",
             "direction": "His eyebrows go up.",
-            "line": "Oh. Okay. That's fair. I'd rather know."
+            "line": "Oh. Okay. I need a second with that."
           },
           "next": "r3",
-          "coaching": "You owned the circling, then gave the facts plainly. Trust dipped a little, because he walked in thinking this was a friendly chat and the news caught him off guard. That's the cost of starting soft. Late clarity is still far better than none."
+          "coaching": "You owned the circling, then gave the facts plainly. Trust dipped a little, because the specifics came late and caught him off guard. That's the cost of circling. Late clarity is still far better than none."
         }
       ]
     },
-
     "s3-defend": {
       "type": "moment",
       "beat": "First pushback",
@@ -313,7 +303,6 @@
         }
       ]
     },
-
     "s3-listen": {
       "type": "moment",
       "beat": "First reaction",
@@ -344,7 +333,7 @@
             "line": "I know weekends aren't a plan. That's not what I meant."
           },
           "next": "r3",
-          "coaching": "You're right that weekend catch-up won't last, and you even meant it kindly. But a conclusion at his most open moment lands as a lecture. Curiosity first, conclusions later."
+          "coaching": "A conclusion at his most open moment lands as a lecture, even when it's right and kindly meant. Weekend catch-up won't last, but he needed to be asked, not told. Curiosity first, conclusions later."
         },
         {
           "style": "clear",
@@ -360,7 +349,6 @@
         }
       ]
     },
-
     "r3": {
       "type": "route",
       "rules": [
@@ -370,13 +358,12 @@
       ],
       "else": "s4-guarded"
     },
-
     "s4-open": {
       "type": "moment",
       "beat": "The real reason",
       "expression": "thoughtful",
       "direction": "Chin on his hand, he chooses his words.",
-      "line": "Jun's been on leave since June, so I took her screens. Then Dana asked me to lead the Fennick pitch, and I said yes. I'm mentoring Lena too. I didn't want to be the senior who can't handle his own load.",
+      "line": "Ana's been on leave since June, so I took her screens. Then Dana asked me to lead the Fennick pitch, and I said yes. I'm mentoring Lena too. I didn't want to be the senior who can't handle his own load.",
       "prompt": "He's told you what's behind it.",
       "choices": [
         {
@@ -393,7 +380,7 @@
         },
         {
           "style": "blunt",
-          "text": "I hear you, but you should have told me in June. Saying yes to everything is how Halden ended up here.",
+          "text": "I hear you, but you should have told me months ago. Saying yes to everything is how Halden ended up here.",
           "effects": { "trust": -15, "clarity": 5 },
           "reaction": {
             "expression": "frustrated",
@@ -417,7 +404,6 @@
         }
       ]
     },
-
     "s4-guarded": {
       "type": "moment",
       "beat": "The real reason",
@@ -436,12 +422,12 @@
             "direction": "A polite smile.",
             "line": "Course. Talk later?"
           },
-          "next": "r4",
+          "next": "s6-stakes",
           "coaching": "“It's handled” is a promise with no plan behind it. Accepting it ends the meeting, not the problem."
         },
         {
           "style": "blunt",
-          "text": "You said the same thing about the last milestone. I need to know this won't keep happening.",
+          "text": "You said the same thing about the last milestone. What's different this time?",
           "effects": { "trust": -10, "clarity": 5 },
           "reaction": {
             "expression": "defensive",
@@ -458,14 +444,13 @@
           "reaction": {
             "expression": "thoughtful",
             "direction": "He rests his chin on his hand for a long moment.",
-            "line": "Jun's screens, since she went on leave. And Dana put me on the Fennick pitch. It's been a lot."
+            "line": "Ana's screens, since she went on leave. And Dana put me on the Fennick pitch. It's been a lot."
           },
           "next": "r4",
           "coaching": "“It's not like you” showed respect, and your question gave him room. That's often what it takes for a proud person to say they're stretched."
         }
       ]
     },
-
     "r4": {
       "type": "route",
       "rules": [
@@ -474,7 +459,6 @@
       ],
       "else": "s5-standard"
     },
-
     "s5-load": {
       "type": "moment",
       "beat": "Holding the standard",
@@ -493,7 +477,7 @@
             "line": "Sure. Next week."
           },
           "next": "s6-stakes",
-          "coaching": "He was ready to solve it. Putting it off means next week looks like last week: the same load and the same risk."
+          "coaching": "Putting it off wasted the moment he was ready to solve it. Next week looks like last week: the same load and the same risk."
         },
         {
           "style": "blunt",
@@ -521,18 +505,17 @@
         }
       ]
     },
-
     "s5-standard": {
       "type": "moment",
       "beat": "Holding the standard",
       "expression": "defensive",
       "direction": "He folds his arms again.",
-      "line": "I've been doing this for nine years. I know what good looks like. I don't need someone checking my swatches.",
+      "line": "I've been doing this for nine years. I know what good looks like. I don't need my work double-checked.",
       "prompt": "His pride is on the line.",
       "choices": [
         {
           "style": "vague",
-          "text": "Of course you do. I didn't mean it like that. Honestly, forget I mentioned the swatches.",
+          "text": "Of course you do. I didn't mean it like that. Honestly, forget I said anything.",
           "effects": { "trust": 0, "clarity": -10 },
           "reaction": {
             "expression": "neutral",
@@ -544,7 +527,7 @@
         },
         {
           "style": "blunt",
-          "text": "Nine years is exactly why I expect a lot more than this.",
+          "text": "Nine years is exactly why I expect a lot more than this. So why is it slipping?",
           "effects": { "trust": -15, "clarity": 5 },
           "reaction": {
             "expression": "frustrated",
@@ -556,7 +539,7 @@
         },
         {
           "style": "clear",
-          "text": "I know you do. So what changed? Your work used to land on time.",
+          "text": "I know you do. So what changed? Your work always landed on time.",
           "effects": { "trust": 10, "clarity": 5 },
           "reaction": {
             "expression": "thoughtful",
@@ -568,7 +551,6 @@
         }
       ]
     },
-
     "s6-stakes": {
       "type": "moment",
       "beat": "Why it matters",
@@ -615,7 +597,6 @@
         }
       ]
     },
-
     "r6": {
       "type": "route",
       "rules": [
@@ -624,7 +605,6 @@
       ],
       "else": "s7-cold"
     },
-
     "s7-together": {
       "type": "moment",
       "beat": "Making a plan",
@@ -647,7 +627,7 @@
         },
         {
           "style": "blunt",
-          "text": "Revised comps to Priya by Thursday, every deck checked against the brand file, and a quick daily update to me.",
+          "text": "Revised comps to Priya by next Thursday, every deck checked against the brand file, and a quick daily update to me.",
           "effects": { "trust": -10, "clarity": 10 },
           "reaction": {
             "expression": "frustrated",
@@ -655,11 +635,11 @@
             "line": "A daily update? I'm not a junior."
           },
           "next": "s8-close",
-          "coaching": "Dates and standards are good. Daily reporting for a senior designer reads as distrust. Match the check-in to the risk."
+          "coaching": "Daily reporting for a senior designer reads as distrust. The dates and standards were good. Match the check-in to the risk."
         },
         {
           "style": "clear",
-          "text": "Comps to Priya by Thursday, with Lena on the icons. That's my draft. What would you change?",
+          "text": "Comps to Priya by next Thursday, with Lena on the icons. That's my draft. What would you change?",
           "effects": { "trust": 10, "clarity": 10 },
           "reaction": {
             "expression": "relieved",
@@ -671,7 +651,6 @@
         }
       ]
     },
-
     "s7-cold": {
       "type": "moment",
       "beat": "Making a plan",
@@ -694,7 +673,7 @@
         },
         {
           "style": "blunt",
-          "text": "Comps by Thursday. Every deck goes through me before it reaches the client. That's it.",
+          "text": "Comps by next Thursday. Every deck goes through me before it reaches the client. That's it.",
           "effects": { "trust": -10, "clarity": 10 },
           "reaction": {
             "expression": "defensive",
@@ -706,7 +685,7 @@
         },
         {
           "style": "clear",
-          "text": "I'd rather not give orders. My draft: comps Thursday, Lena on icons. What would make that doable?",
+          "text": "I'd rather not give orders. My draft: comps next Thursday, Lena on icons. What would make that doable?",
           "effects": { "trust": 15, "clarity": 10 },
           "reaction": {
             "expression": "thoughtful",
@@ -718,7 +697,6 @@
         }
       ]
     },
-
     "s8-close": {
       "type": "moment",
       "beat": "Closing",
@@ -729,12 +707,12 @@
       "choices": [
         {
           "style": "vague",
-          "text": "In a really good place, I think. Let's both keep an eye on it and see how the week goes.",
+          "text": "In a good place, I think? Let's both keep an eye on it and see how the week goes.",
           "effects": { "trust": 0, "clarity": -15 },
           "reaction": {
-            "expression": "relieved",
-            "direction": "He smiles.",
-            "line": "Sounds good."
+            "expression": "neutral",
+            "direction": "He waits a beat, hands on the table.",
+            "line": "Sure."
           },
           "next": "r-final",
           "coaching": "Ending on “keep an eye on it” leaves every agreement soft. Recap what you agreed, who does what, and when you'll check in."
@@ -753,28 +731,27 @@
         },
         {
           "style": "clear",
-          "text": "Comps Thursday, Lena on icons, I'll talk to Dana about Fennick, we check in Monday. Next time, come to me early.",
+          "text": "Comps next Thursday, Lena on icons, I'll talk to Dana about your load, check-in Monday. Next time, I'd like to hear early.",
           "effects": { "trust": 10, "clarity": 10 },
           "reaction": {
-            "expression": "relieved",
-            "direction": "He smiles.",
-            "line": "Deal. And thanks for not making this weird."
+            "expression": "neutral",
+            "direction": "He nods slowly, hands on the table.",
+            "line": "Okay. Next Thursday, then Monday."
           },
           "next": "r-final",
           "coaching": "You summed up who does what by when, set a light check-in, and told him how you want to hear about problems next time. That's a strong close."
         }
       ]
     },
-
     "r-final": {
       "type": "route",
       "rules": [
         { "if": "trust < 30", "next": "end-breakdown" },
-        { "if": "clarity >= 70 and trust >= 60", "next": "end-plan" }
+        { "if": "clarity >= 70 and trust >= 65", "next": "end-plan" },
+        { "if": "clarity >= 70", "next": "end-stall-guarded" }
       ],
       "else": "end-stall"
     },
-
     "end-plan": {
       "type": "ending",
       "ending": "plan",
@@ -782,19 +759,18 @@
         {
           "expression": "relieved",
           "direction": "He stays in his seat a moment longer than he needs to, with a small smile.",
-          "line": "Hey. I should've come to you back in July. I'll grab Lena first thing tomorrow."
+          "line": "Hey. Thanks for not making this weird. I should've come to you weeks ago."
         },
         {
           "expression": "room",
-          "narration": "Monday, 9:52 a.m. The revised comps are in Priya's inbox, and Lena's name is on the icon set. Marcus's coffee mug is already on the meeting-room table for your check-in."
+          "narration": "Monday, 9:52 a.m. Lena's name is on the icon set, and the new comps are half done. Marcus's coffee mug is already on the meeting-room table for your check-in."
         },
         {
           "expression": "room",
-          "narration": "Priya replies before lunch: “These look great. Thanks for turning this around.” Marcus forwards it to you with one word: “Team.”"
+          "narration": "The comps reach Priya a day early. She replies before lunch: “Much better. One note on the hero image, then we're good.” Marcus forwards it to you with one word: “Team.”"
         }
       ]
     },
-
     "end-stall": {
       "type": "ending",
       "ending": "stall",
@@ -811,7 +787,6 @@
         }
       ]
     },
-
     "end-stall-early": {
       "type": "ending",
       "ending": "stall",
@@ -828,7 +803,6 @@
         }
       ]
     },
-
     "end-breakdown": {
       "type": "ending",
       "ending": "breakdown",
@@ -836,7 +810,7 @@
         {
           "expression": "frustrated",
           "direction": "He turns a palm up. His voice has gone flat.",
-          "line": "I'm done for today. You'll get your comps."
+          "line": "I'm done for today. You'll get your revised comps."
         },
         {
           "expression": "room",
@@ -848,7 +822,6 @@
         }
       ]
     },
-
     "end-breakdown-early": {
       "type": "ending",
       "ending": "breakdown",
@@ -867,9 +840,24 @@
           "narration": "He doesn't come to Friday's standup. When you message him, the reply takes three hours: “Heads-down on Halden. Let's talk next week.”"
         }
       ]
+    },
+    "end-stall-guarded": {
+      "type": "ending",
+      "ending": "stall",
+      "beats": [
+        {
+          "expression": "neutral",
+          "narration": "He writes ‘Thursday’ in his notebook and closes it.",
+          "direction": "He sits with his hands flat on the table.",
+          "line": "Got it. Anything else?"
+        },
+        {
+          "expression": "room",
+          "narration": "The comps arrive next Thursday, exactly to the brief and nothing more. At standup he says ‘All good.’ You're not sure you believe him."
+        }
+      ]
     }
   },
-
   "endings": {
     "plan": {
       "title": "A plan you made together",
@@ -877,7 +865,7 @@
     },
     "stall": {
       "title": "A polite stall",
-      "summary": "Nobody got upset, and that's the trap. Marcus doesn't have a clear picture of the problem or a plan, so next week will probably look a lot like last week."
+      "summary": "No one walked out, and that's the trap. Either Marcus isn't clear on the problem and the plan, or he doesn't trust you enough to own them. Next week will probably look a lot like last week."
     },
     "breakdown": {
       "title": "The conversation broke down",

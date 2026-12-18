@@ -167,6 +167,36 @@ let axeSource;
     await ctx.close();
   }
 
+  // ---- 2a. Studio footer, share preview and noindex on every page -----------
+  console.log("\nPage metadata");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    for (const page of ["", "facilitator.html"]) {
+      await p.goto(BASE + page, { waitUntil: "networkidle" });
+      const m = await p.evaluate(() => {
+        const get = (sel) => { const e = document.querySelector(sel); return e ? e.getAttribute("content") : null; };
+        return {
+          footer: !!document.querySelector("footer.hc-footer img[src$='tideline-mark.svg'][alt='']") &&
+            /Tideline Learning Studio/.test(document.querySelector("footer.hc-footer").textContent),
+          robots: get('meta[name="robots"]'),
+          ogTitle: get('meta[property="og:title"]'), ogDesc: get('meta[property="og:description"]'),
+          ogImage: get('meta[property="og:image"]'), ogAlt: get('meta[property="og:image:alt"]'),
+          ogUrl: get('meta[property="og:url"]'), card: get('meta[name="twitter:card"]'),
+        };
+      });
+      const name = page || "index.html";
+      pass(m.footer, `${name}: studio footer with the Tideline mark`);
+      pass(/noindex/.test(m.robots || ""), `${name}: robots noindex (${m.robots})`);
+      pass(!!(m.ogTitle && m.ogDesc && m.ogAlt && m.card === "summary_large_image" && /^https:\/\//.test(m.ogUrl || "") &&
+        /^https:\/\/.+\/assets\/share\.png$/.test(m.ogImage || "")), `${name}: Open Graph tags with an absolute share image`);
+    }
+    const img = await p.goto(BASE + "assets/share.png");
+    const size = await p.evaluate(() => [document.images[0].naturalWidth, document.images[0].naturalHeight]);
+    pass(img.ok() && size[0] === 1200 && size[1] === 630, `share image is 1200×630 (${size.join("×")})`);
+    await ctx.close();
+  }
+
   // ---- 3. Keyboard-only playthroughs -----------------------------------------
   console.log("\nKeyboard-only playthroughs (Tab and Enter only)");
   const expected = { clear: "plan", blunt: "breakdown", vague: "stall" };
